@@ -1,6 +1,6 @@
 // 오프라인에서도 앱이 열리도록 화면 파일만 보관 (사진은 IndexedDB에 따로)
 // 앱을 고치면 VERSION 숫자를 올린다 → 폰이 새 버전을 받음
-const VERSION = "pmfeed-v3";  // v3: 기본 형태 고르기(매거진·임시1~3) / v2: 현장 목록·현장별 임시저장
+const VERSION = "pmfeed-v4";  // v4: 작업 중 형태 바꾸기  // v3: 기본 형태 고르기(매거진·임시1~3) / v2: 현장 목록·현장별 임시저장
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
