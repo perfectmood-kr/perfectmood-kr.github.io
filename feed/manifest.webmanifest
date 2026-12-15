@@ -1,0 +1,16 @@
+{
+  "name": "PERFECTMOOD 인스타 피드",
+  "short_name": "PM 피드",
+  "description": "준공 사진을 매거진형 인스타 피드(1080x1440)로 편집",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2EFEA",
+  "theme_color": "#F2EFEA",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
