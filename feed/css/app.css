@@ -25,6 +25,9 @@ input[type=text], textarea { width:100%; border:0; border-bottom:1px solid var(-
         font:16px -apple-system, "Malgun Gothic", sans-serif; color:var(--ink); padding:7px 0; outline:none; }
 input[type=text]:focus, textarea:focus { border-bottom-color:var(--ink); }
 textarea { border:1px solid var(--rule); background:var(--paper); padding:10px; min-height:160px; line-height:1.6; resize:vertical; }
+/* 여러 줄 입력칸: 한 줄 입력칸과 같은 모양, 쓰는 만큼 늘어남 */
+textarea.ml { border:0; border-bottom:1px solid var(--rule); background:transparent; padding:8px 0; min-height:0; resize:none; overflow:hidden; line-height:1.5; }
+textarea.ml:focus { border-bottom-color:var(--ink); }
 input[type=range] { width:100%; accent-color:var(--ink); }
 .field { margin-top:10px; } .field .label { display:block; margin-bottom:2px; }
 .field .row { display:flex; align-items:center; margin-bottom:6px; } .field .row .label { margin:0; } .field .row .pill { margin-left:auto; }

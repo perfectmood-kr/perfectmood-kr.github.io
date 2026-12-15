@@ -64,15 +64,27 @@ function header(c, k, idx, total, onPhoto, ink = INK, sub = GREY) {
   spaced(c, M, 54, "PERFECTMOOD", "en_bold", 19, onPhoto ? autoInk(c, k, M, 50, 400, 80) : ink, .22);
   spaced(c, W - M, 54, `${pad2(idx)} / ${pad2(total)}`, "en_reg", 19, onPhoto ? autoInk(c, k, W - 300, 50, W - M, 80) : sub, .15, true);
 }
-function photoCaption(c, k, cap, warns, y = H - 110) {  // 사진 위 캡션
-  const s = fit(c, cap, "ko_body", 30, W - 2 * M, warns);
-  const col = autoInk(c, k, M, y - 10, W - M, y + 50);
+/* 여러 줄 글: 엔터로 바꾼 줄 그대로 그림. 한 줄이면 예전과 똑같음.
+   글자 크기는 가장 긴 줄 기준으로 모든 줄 같게 (feed_engine.py와 같은 규칙) */
+const linesOf = t => (t || "").replace(/\r/g, "").trim().split("\n").map(l => l.trimEnd());
+const lineH = size => Math.round(size * 1.45);
+function fitLines(c, lines, role, size, maxw, warns) {
+  c.font = F(role, size);
+  const longest = lines.reduce((a, b) => c.measureText(b).width > c.measureText(a).width ? b : a, lines[0]) || " ";
+  return fit(c, longest, role, size, maxw, warns);
+}
+function drawLines(c, x, y, lines, size) { lines.forEach((l, j) => c.fillText(l, x, y + j * lineH(size))); }
+const capExtra = cap => cap ? (linesOf(cap).length - 1) * lineH(30) : 0;  // 캡션이 여러 줄일 때 더 필요한 높이
+
+function photoCaption(c, k, cap, warns, y = H - 110) {  // 사진 위 캡션: 마지막 줄이 예전 자리에 오도록 위로 쌓음
+  const lines = linesOf(cap), s = fitLines(c, lines, "ko_body", 30, W - 2 * M, warns), y0 = y - (lines.length - 1) * lineH(30);
+  const col = autoInk(c, k, M, y0 - 10, W - M, y + 50);
   c.font = F("ko_body", s); c.fillStyle = col;
-  shadowed(c, k, col !== INK, 7, 110, () => c.fillText(cap, M, y));
+  shadowed(c, k, col !== INK, 7, 110, () => drawLines(c, M, y0, lines, 30));
 }
 function pointCaption(c, y, pt, cap, ink, warns) {  // 바탕 위 소제목 + 캡션
   if (pt) { dot(c, M + 5, y + 12, ink); spaced(c, M + 24, y, pt.toUpperCase(), "en_bold", 20, ink, .2); y += 52; }
-  if (cap) { const s = fit(c, cap, "ko_body", 30, W - 2 * M, warns); c.font = F("ko_body", s); c.fillStyle = ink; c.fillText(cap, M, y); }
+  if (cap) { const lines = linesOf(cap), s = fitLines(c, lines, "ko_body", 30, W - 2 * M, warns); c.font = F("ko_body", s); c.fillStyle = ink; drawLines(c, M, y, lines, 30); }
 }
 const trim = v => (v || "").trim();
 
@@ -81,13 +93,13 @@ const DRAW = {
   async cover(c, k, s, o) {
     if (!coverDraw(c, await bmp(s.photo), 0, 0, W, H, s.anchor)) o.miss(s.photo);
     header(c, k, o.idx, o.total, true);
-    const x = M, y = H - 400, t1 = s.title1 || "", t2 = s.title2 || "";
+    const subL = linesOf(s.subtitle), x = M, y = H - 400 - (subL.length - 1) * lineH(30), t1 = s.title1 || "", t2 = s.title2 || "";
     const ts = fit(c, (t1.length >= t2.length ? t1 : t2) || " ", "ko_title", 84, W - 2 * M, o.warns);
-    const ss = fit(c, s.subtitle || " ", "ko_body", 30, W - 2 * M, o.warns);
+    const ss = fitLines(c, subL, "ko_body", 30, W - 2 * M, o.warns);
     shadowed(c, k, true, 9, 130, () => {
       if (s.tag) { dot(c, x + 5, y + 13, WHITE); spaced(c, x + 24, y, s.tag.toUpperCase(), "en_bold", 20, WHITE, .2); }
       c.fillStyle = WHITE; c.font = F("ko_title", ts); c.fillText(t1, x, y + 50); c.fillText(t2, x, y + 150);
-      c.font = F("ko_body", ss); c.fillText(s.subtitle || "", x, y + 272);
+      c.font = F("ko_body", ss); drawLines(c, x, y + 272, subL, 30);
     });
   },
   async full(c, k, s, o) {
@@ -107,7 +119,7 @@ const DRAW = {
     const rects = LAYOUTS[s.layout] || LAYOUTS["2H"], bleed = s.frame === "bleed", gap = s.gap ?? 16;
     const pt = trim(s.point), cap = trim(s.caption);
     let ax0 = 0, ay0 = 0, aw = W, ah = H;
-    if (!bleed) { const top = 140, bottom = (pt || cap) ? H - 260 : H - 140; ax0 = M; ay0 = top; aw = W - 2 * M; ah = bottom - top; }
+    if (!bleed) { const top = 140, bottom = (pt || cap) ? H - 260 - capExtra(cap) : H - 140; ax0 = M; ay0 = top; aw = W - 2 * M; ah = bottom - top; }
     for (let j = 0; j < rects.length; j++) {
       const [fx, fy, fw, fh] = rects[j];
       let x0 = ax0 + Math.round(fx * aw), y0 = ay0 + Math.round(fy * ah), x1 = ax0 + Math.round((fx + fw) * aw), y1 = ay0 + Math.round((fy + fh) * ah);
@@ -119,7 +131,7 @@ const DRAW = {
     }
     header(c, k, o.idx, o.total, bleed, ink, sub);
     if (bleed) { if (cap) photoCaption(c, k, cap, o.warns); }
-    else pointCaption(c, H - 260 + 60, pt, cap, ink, o.warns);
+    else pointCaption(c, H - 260 - capExtra(cap) + 60, pt, cap, ink, o.warns);
   },
   async credits(c, k, s, o) {
     c.fillStyle = CREAM; c.fillRect(0, 0, W, H);
@@ -137,8 +149,8 @@ const DRAW = {
       rule(c, ry);
       spaced(c, M, ry + 30, key.toUpperCase(), "en_reg", 18, GREY, .2);
       const role = [...v].some(ch => ch.charCodeAt(0) > 0x3000) ? "ko_body" : "en_reg";
-      const vs = fit(c, v, role, 26, W - 2 * M - 260, o.warns); c.font = F(role, vs); c.fillStyle = INK; c.fillText(v, M + 260, ry + 24);
-      ry += 84;
+      const vl = linesOf(v), vs = fitLines(c, vl, role, 26, W - 2 * M - 260, o.warns); c.font = F(role, vs); c.fillStyle = INK; drawLines(c, M + 260, ry + 24, vl, 26);
+      ry += 84 + (vl.length - 1) * lineH(26);  // 여러 줄이면 그 칸만 높아짐
     }
     rule(c, ry);
   },

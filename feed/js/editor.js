@@ -3,6 +3,14 @@
 
 /* ---- 입력 부품 ---- */
 function input(val, ph, on) { const i = el("input", { type:"text", placeholder:ph || "" }); i.value = val || ""; i.oninput = () => on(i.value); return i; }
+/* 여러 줄 입력칸: 엔터로 줄바꿈, 쓰는 만큼 칸이 늘어남. 이미지에도 줄바꿈 그대로 */
+function multi(val, ph, on) {
+  const t = el("textarea", { class:"ml", rows:"1", placeholder:ph || "" }); t.value = val || "";
+  const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+  t.oninput = () => { grow(); on(t.value); };
+  requestAnimationFrame(grow);
+  return t;
+}
 function fieldOf(label, node) { return el("div", { class:"field" }, el("span", { class:"label" }, label), node); }
 function seg(opts, cur, on) {
   const w = el("div", { class:"seg" });
@@ -42,18 +50,18 @@ const FIELDS = {
     body.append(fieldOf("태그", input(s.tag, "RESIDENTIAL · APARTMENT", v => set("tag", v))),
       fieldOf("제목 1줄", input(s.title1, "지역", v => set("title1", v))),
       fieldOf("제목 2줄", input(s.title2, "아파트·현장명", v => set("title2", v))),
-      fieldOf("부제", input(s.subtitle, "한 줄 부제", v => set("subtitle", v))));
+      fieldOf("부제", multi(s.subtitle, "엔터로 줄바꿈", v => set("subtitle", v))));
     d.append(fieldOf("커버 사진", photoBtn(s.photo, "사진", id => { set("photo", id); render(); })), slider(s.anchor, "위아래 위치", v => set("anchor", v)));
   },
   credits(s, i, body, d) {
     body.append(fieldOf("제목", input(s.title, "현장명", v => { s.title = v; changed(i); })));
-    (s.rows || []).forEach(row => body.append(fieldOf(row[0], input(row[1], "비우면 이미지에서 빠짐", v => { row[1] = v; changed(i); }))));
+    (s.rows || []).forEach(row => body.append(fieldOf(row[0], multi(row[1], "비우면 이미지에서 빠짐", v => { row[1] = v; changed(i); }))));
     const th = el("div", { class:"cells" });
     [0, 1, 2].forEach(k => th.append(photoBtn((s.thumbs || [])[k], `썸네일${k + 1}`, id => { s.thumbs = s.thumbs || []; s.thumbs[k] = id; changed(i); render(); })));
     d.append(fieldOf("썸네일", th));
   },
   photo(s, i, body, d, set) {  // 꽉 채움 · 띠 · 콜라주 공통
-    body.append(fieldOf("캡션", input(s.caption, "한 줄 캡션 (비워도 됨)", v => set("caption", v))));
+    body.append(fieldOf("캡션", multi(s.caption, "엔터로 줄바꿈", v => set("caption", v))));
     if (s.type !== "full") d.append(fieldOf("소제목", input(s.point, "예: DESIGN POINT 01", v => set("point", v))));
     d.append(fieldOf("레이아웃", seg([["full", "꽉 채움"], ["band", "띠"], ["grid", "콜라주"]], s.type, v => convert(i, v))));
     if (s.type !== "grid") {
