@@ -1,7 +1,11 @@
 // 오프라인에서도 앱이 열리도록 화면 파일만 보관 (사진은 IndexedDB에 따로)
-// 앱을 고치면 VERSION 숫자를 올린다 → 폰이 새 버전을 받음
-const VERSION = "pmfeed-v4";  // v4: 작업 중 형태 바꾸기  // v3: 기본 형태 고르기(매거진·임시1~3) / v2: 현장 목록·현장별 임시저장
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+// 앱 파일을 고치거나 새 파일을 넣으면: FILES에 추가하고 VERSION 숫자를 올린다 → 폰이 새 버전을 받음
+const VERSION = "pmfeed-v5";  // v5: 파일 나누기(리팩터링) / v4: 작업 중 형태 바꾸기 / v3: 기본 형태 / v2: 현장 목록
+const FILES = [
+  "./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
+  "./css/app.css",
+  "./js/util.js", "./js/formats.js", "./js/store.js", "./js/engine.js", "./js/format-magazine.js", "./js/editor.js", "./js/app.js",
+];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

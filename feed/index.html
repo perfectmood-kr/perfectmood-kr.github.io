@@ -10,112 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/app.css">
 <title>PERFECTMOOD FEED</title>
-<style>
-  :root { --cream:#F2EFEA; --paper:#FAF8F5; --ink:#1A1A1A; --grey:#78746E; --rule:#D6D1CA; --warn:#A4471E; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; background:var(--cream); color:var(--ink); font:15px/1.5 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
-  body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
-  .label { font:700 11px/1 Arial, sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--grey); }
-  header { position:sticky; top:0; z-index:5; background:var(--cream); border-bottom:1px solid var(--rule);
-           padding:calc(12px + env(safe-area-inset-top)) 16px 12px; display:flex; align-items:center; gap:10px; }
-  .brand { font:700 13px Arial, sans-serif; letter-spacing:.28em; }
-  #status { margin-left:auto; font-size:12px; color:var(--grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  main { padding:16px; max-width:720px; margin:0 auto; }
-  section { border-top:1px solid var(--ink); padding:18px 0 22px; }
-  .head { display:flex; align-items:baseline; gap:10px; margin-bottom:12px; }
-  .no { font:700 22px Arial, sans-serif; }
-  .kind { font-weight:700; font-size:14px; }
-  .tools { margin-left:auto; display:flex; gap:6px; }
-  .pill { border:1px solid var(--ink); background:transparent; color:var(--ink); border-radius:999px; padding:9px 16px;
-          font:700 13px/1 -apple-system, "Malgun Gothic", sans-serif; letter-spacing:.04em; cursor:pointer; white-space:nowrap; }
-  .pill.solid { background:var(--ink); color:#fff; }
-  .pill.small { padding:7px 12px; font-size:12px; }
-  .pill:disabled { opacity:.35; }
-  .hint { color:var(--grey); font-size:12px; line-height:1.6; }
-  .warn { color:var(--warn); font-size:12px; }
-  input[type=text], textarea { width:100%; border:0; border-bottom:1px solid var(--rule); background:transparent; border-radius:0;
-          font:16px -apple-system, "Malgun Gothic", sans-serif; color:var(--ink); padding:7px 0; outline:none; }
-  input[type=text]:focus, textarea:focus { border-bottom-color:var(--ink); }
-  textarea { border:1px solid var(--rule); background:var(--paper); padding:10px; min-height:160px; line-height:1.6; resize:vertical; }
-  .field { margin-top:10px; } .field .label { display:block; margin-bottom:2px; }
-  input[type=range] { width:100%; accent-color:var(--ink); }
-  .seg { display:flex; gap:6px; flex-wrap:wrap; }
-  .seg .pill { padding:7px 12px; font-size:12px; }
-  .seg .pill.on { background:var(--ink); color:#fff; }
-  /* 사진 */
-  .strip { display:flex; gap:6px; overflow-x:auto; padding:12px 0 2px; }
-  .strip .ph { position:relative; flex:none; }
-  .strip img { height:72px; display:block; background:var(--rule); }
-  .strip .x { position:absolute; right:2px; top:2px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(26,26,26,.7); color:#fff; font-size:13px; line-height:22px; padding:0; }
-  .autorow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; }
-  .autorow label { display:flex; gap:6px; align-items:center; font-size:13px; }
-  .autorow input { accent-color:var(--ink); width:18px; height:18px; }
-  /* 장 카드 */
-  .card { display:grid; grid-template-columns:118px 1fr; gap:14px; padding:16px 0; border-bottom:1px solid var(--rule); }
-  .card canvas { width:118px; height:auto; aspect-ratio:3/4; display:block; background:var(--rule); }
-  .card .top { display:flex; align-items:center; gap:8px; }
-  .card .num { font:700 13px Arial, sans-serif; letter-spacing:.1em; }
-  .card .ty { font-size:12px; color:var(--grey); }
-  .card .more { margin-left:auto; border:0; background:none; color:var(--grey); font-size:12px; text-decoration:underline; padding:4px 0; }
-  .card .detail { display:none; grid-column:1 / -1; }
-  .card.open .detail { display:block; }
-  .lays { display:flex; gap:8px; overflow-x:auto; padding:4px 0; }
-  .lay { flex:none; width:40px; border:0; background:none; padding:0; }
-  .lay .box { position:relative; width:40px; height:53px; border:1px solid var(--rule); background:var(--paper); }
-  .lay .box i { position:absolute; background:var(--rule); }
-  .lay.on .box { border-color:var(--ink); } .lay.on .box i { background:var(--ink); }
-  .cells { display:flex; gap:8px; flex-wrap:wrap; }
-  .cellbtn { width:58px; height:58px; border:1px dashed var(--grey); background:var(--paper) center/cover no-repeat; padding:0; font-size:11px; color:var(--grey); }
-  .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
-  .addrow { text-align:center; padding:14px 0 0; }
-  /* 아래 고정 버튼 */
-  .bar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--cream); border-top:1px solid var(--rule);
-         padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; }
-  .bar .pill { flex:1; padding:14px 0; font-size:14px; }
-  /* 시트 (사진 고르기 · 저장) */
-  .sheet { position:fixed; inset:0; z-index:20; background:rgba(26,26,26,.45); display:none; align-items:flex-end; justify-content:center; }
-  .sheet.open { display:flex; }
-  .sheet .in { background:var(--cream); width:100%; max-width:720px; max-height:80vh; overflow-y:auto; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); }
-  .sheet h3 { margin:0 0 6px; font:700 20px Arial, sans-serif; letter-spacing:.04em; }
-  .pick { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:12px; }
-  .pick button { border:0; padding:0; aspect-ratio:1; background:var(--rule) center/cover no-repeat; }
-  .pick button.none { background:var(--paper); border:1px dashed var(--grey); font-size:12px; color:var(--grey); }
-  /* 미리보기 */
-  #show { position:fixed; inset:0; z-index:30; background:#111; color:#fff; display:none; flex-direction:column; user-select:none; }
-  #show.open { display:flex; }
-  #show .top { display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; }
-  #show .top .pill { border-color:#fff; color:#fff; }
-  #show .stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 8px; touch-action:pan-y; }
-  #show canvas { max-width:100%; max-height:100%; display:block; }
-  #showNum { font:700 13px Arial, sans-serif; letter-spacing:.12em; }
-  .dots { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; padding:12px 0 calc(16px + env(safe-area-inset-bottom)); }
-  .dots i { width:6px; height:6px; border-radius:50%; background:#555; }
-  .dots i.on { background:#fff; }
-  .site { display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--rule); }
-  .site.cur { background:var(--paper); margin:0 -16px; padding:12px 16px; }
-  .site .th { width:54px; height:72px; flex:none; background:var(--rule) center/cover no-repeat; border:0; padding:0; }
-  .site .tx { flex:1; min-width:0; text-align:left; border:0; background:none; padding:0; color:var(--ink); }
-  .site .nm { font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .site .meta { color:var(--grey); font-size:12px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .site .tag { display:inline-block; font-size:10px; letter-spacing:.08em; border:1px solid var(--grey); color:var(--grey); border-radius:999px; padding:1px 7px; margin-right:6px; }
-  .site .tag.done { border-color:var(--ink); background:var(--ink); color:#fff; }
-  .fmt { display:flex; gap:14px; align-items:center; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--rule); padding:14px 0; color:var(--ink); }
-  .fmt:disabled { opacity:.45; }
-  .fmt.here { background:var(--paper); margin:0 -16px; padding:14px 16px; width:calc(100% + 32px); }
-  .fmt .mini { display:flex; gap:3px; flex:none; }
-  .fmt .mini i { width:24px; height:32px; background:var(--rule); position:relative; }
-  .fmt .mini i.ph { background:#B9B2A8; }
-  .fmt .mini i.band::after { content:""; position:absolute; left:0; right:0; top:8px; height:13px; background:#B9B2A8; }
-  .fmt .mini i.grid { background:linear-gradient(90deg, #B9B2A8 0 47%, transparent 47% 53%, #B9B2A8 53%) 0 0/100% 100% no-repeat, var(--rule); background-clip:content-box; padding:4px 3px; }
-  .fmt .mini i.tbd { background:var(--paper); border:1px dashed var(--grey); }
-  .fmt .nm { font-size:15px; font-weight:700; }
-  .fmt .ds { color:var(--grey); font-size:12px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .fmt > span:last-child { min-width:0; }
-  #fmtSeg .pill.tbd { border-style:dashed; color:var(--grey); border-color:var(--grey); }
-  .site .del { border:0; background:none; color:var(--grey); font-size:12px; padding:8px 0 8px 8px; }
-  .empty { padding:28px 0; text-align:center; color:var(--grey); font-size:13px; }
-</style>
 </head>
 <body>
 <header>
@@ -124,20 +20,22 @@
 </header>
 
 <main>
-  <section style="border-top:0; padding-top:4px">
+  <!-- 현장 -->
+  <section class="first">
     <div class="head"><span class="no">PROJECT</span><span class="kind" id="siteCount">현장</span>
       <span class="tools"><button class="pill small" id="listBtn">현장 목록</button><button class="pill small" id="draftBtn">임시저장</button></span></div>
     <div class="field"><span class="label">현장 이름</span><input type="text" id="pname" placeholder="예: 영양 화인피누스파크"></div>
     <div class="field"><span class="label">분류</span>
       <div class="seg" id="doneSeg"><button class="pill" data-d="0">작업중</button><button class="pill" data-d="1">게시 완료</button></div></div>
-    <div class="field"><div style="display:flex; align-items:center; margin-bottom:6px"><span class="label" style="margin:0">형태 · 작업 중에도 변경 가능</span>
-      <button class="pill small solid" id="fmtChange" style="margin-left:auto">형태 바꾸기</button></div>
+    <div class="field">
+      <div class="row"><span class="label">형태 · 작업 중에도 변경 가능</span><button class="pill small solid" id="fmtChange">형태 바꾸기</button></div>
       <div class="seg" id="fmtSeg"></div></div>
     <div class="hint" id="savedAt">편집하면 자동으로 임시저장됩니다.</div>
     <div class="field"><span class="label">글씨체</span>
       <div class="seg" id="fontSeg"><button class="pill" data-f="sans">고딕</button><button class="pill" data-f="serif">명조</button></div></div>
   </section>
 
+  <!-- 사진 -->
   <section>
     <div class="head"><span class="no">PHOTOS</span><span class="kind" id="pcount">사진</span>
       <span class="tools"><button class="pill small solid" id="addBtn">사진 넣기</button></span></div>
@@ -151,12 +49,14 @@
     <div class="hint" style="margin-top:8px">누를 때마다 커버·홑장·콜라주가 새로 짜입니다. 사진 색은 그대로, 자르기·배치만 합니다.</div>
   </section>
 
+  <!-- 장 -->
   <section>
     <div class="head"><span class="no">SLIDES</span><span class="kind" id="scount"></span>
       <span class="tools"><button class="pill small" id="fmtChange2">형태 · <b id="fmtNow"></b></button></span></div>
     <div id="list"></div>
   </section>
 
+  <!-- 본문 글 -->
   <section>
     <div class="head"><span class="no">POST</span><span class="kind">게시물 본문 글</span>
       <span class="tools"><button class="pill small" id="copyBtn">복사</button></span></div>
@@ -170,10 +70,11 @@
   <button class="pill solid" id="saveBtn">저장하기</button>
 </div>
 
+<!-- 시트 -->
 <div class="sheet" id="pickSheet"><div class="in">
   <h3>사진 고르기</h3><div class="hint" id="pickHint"></div>
   <div class="pick" id="pickGrid"></div>
-  <div style="text-align:right; margin-top:14px"><button class="pill small" data-close>닫기</button></div>
+  <div class="right"><button class="pill small" data-close>닫기</button></div>
 </div></div>
 
 <div class="sheet" id="siteSheet"><div class="in">
@@ -186,629 +87,31 @@
 <div class="sheet" id="fmtSheet"><div class="in">
   <h3 id="fmtTitle">FORMAT</h3><div class="hint" id="fmtHint"></div>
   <div id="fmtList"></div>
-  <div style="text-align:right; margin-top:14px"><button class="pill small" data-close>닫기</button></div>
+  <div class="right"><button class="pill small" data-close>닫기</button></div>
 </div></div>
 
 <div class="sheet" id="saveSheet"><div class="in">
   <h3>SAVE</h3>
   <div class="hint" id="saveHint">이미지를 만드는 중입니다.</div>
   <div class="acts" id="saveActs"></div>
-  <div style="text-align:right; margin-top:14px"><button class="pill small" data-close>닫기</button></div>
+  <div class="right"><button class="pill small" data-close>닫기</button></div>
 </div></div>
 
+<!-- 미리보기 -->
 <div id="show">
-  <div class="top"><span id="showNum"></span><span style="margin-left:auto"></span>
+  <div class="top"><span id="showNum"></span>
     <button class="pill small" id="showEdit">이 장 고치기</button><button class="pill small" id="showClose">닫기</button></div>
   <div class="stage" id="stage"><canvas id="showCv" width="1080" height="1440"></canvas></div>
   <div class="dots" id="dots"></div>
 </div>
 
-<script>
-"use strict";
-/* ============ 기본값 · 레이아웃 (PC 편집기 feed_engine.py와 같은 규칙) ============ */
-const W = 1080, H = 1440, M = 72, MAXS = 20, MAX_LONG = 2000;
-const CREAM = "#F2EFEA", INK = "#1A1A1A", GREY = "rgb(120,116,110)", RULE = "rgb(200,196,190)";
-const BG = { cream:CREAM, white:"#FFFFFF", black:"rgb(22,22,22)" };
-const FAM = {
-  sans: '"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif',
-  serif: '"AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Batang",serif',
-  en: '"Helvetica Neue",Helvetica,Arial,sans-serif',
-};
-const LAYOUTS = {
-  "2H":[[0,0,.5,1],[.5,0,.5,1]], "2V":[[0,0,1,.5],[0,.5,1,.5]], "2L":[[0,0,.62,1],[.62,0,.38,1]], "2T":[[0,0,1,.64],[0,.64,1,.36]],
-  "3L":[[0,0,.6,1],[.6,0,.4,.5],[.6,.5,.4,.5]], "3R":[[0,0,.4,.5],[0,.5,.4,.5],[.4,0,.6,1]],
-  "3T":[[0,0,1,.6],[0,.6,.5,.4],[.5,.6,.5,.4]], "3B":[[0,0,.5,.4],[.5,0,.5,.4],[0,.4,1,.6]],
-  "3C":[[0,0,1/3,1],[1/3,0,1/3,1],[2/3,0,1/3,1]], "3S":[[0,0,1,1/3],[0,1/3,1,1/3],[0,2/3,1,1/3]],
-  "4G":[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]], "4T":[[0,0,1,.6],[0,.6,1/3,.4],[1/3,.6,1/3,.4],[2/3,.6,1/3,.4]],
-  "4L":[[0,0,.6,1],[.6,0,.4,1/3],[.6,1/3,.4,1/3],[.6,2/3,.4,1/3]], "4C":[[0,0,.25,1],[.25,0,.25,1],[.5,0,.25,1],[.75,0,.25,1]],
-};
-const KIND = { cover:"커버", full:"꽉 채움", band:"띠", grid:"콜라주", credits:"크레딧" };
-
-/* ============ 저장소: 사진은 IndexedDB, 구성은 localStorage (전부 이 폰 안에만) ============ */
-const $ = s => document.querySelector(s);
-let db;
-function idb() {
-  return new Promise((ok, no) => {
-    const r = indexedDB.open("pmfeed", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("photos");
-    r.onsuccess = () => ok(db = r.result); r.onerror = () => no(r.error);
-  });
-}
-function tx(mode, fn) {
-  return new Promise((ok, no) => { const t = db.transaction("photos", mode); const r = fn(t.objectStore("photos")); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); });
-}
-const putBlob = (id, b) => tx("readwrite", s => s.put(b, id));
-const getBlob = id => new Promise((ok, no) => { const r = db.transaction("photos").objectStore("photos").get(id); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const delBlob = id => tx("readwrite", s => s.delete(id));
-const clearBlobs = () => tx("readwrite", s => s.clear());
-
-/* 현장 목록: 현장마다 따로 보관. pmfeed.sites = 목록(요약), pmfeed.site.<id> = 현장 내용, pmfeed.cur = 열린 현장 */
-const LS = { list:"pmfeed.sites", cur:"pmfeed.cur", site:id => "pmfeed.site." + id };
-const jget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-const newId = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-/* 기본 형태(틀). 새 형태는 여기 한 줄 + auto(자동 편집 함수)를 붙이면 된다.
-   임시1~3은 자리만 잡아 둔 것 — 레퍼런스를 받으면 이름·설명·auto를 채우고 ready:true로 바꾼다. */
-const FORMATS = {
-  magazine: { name:"매거진", desc:"커버 · 공간 흐름 · 콜라주 · 크레딧", mini:["ph", "band", "grid", ""], ready:true, auto:s => autoFeed(s) },
-  t1: { name:"임시1", desc:"레퍼런스를 받아 만들 예정", mini:["tbd", "tbd", "tbd", "tbd"], ready:false },
-  t2: { name:"임시2", desc:"레퍼런스를 받아 만들 예정", mini:["tbd", "tbd", "tbd", "tbd"], ready:false },
-  t3: { name:"임시3", desc:"레퍼런스를 받아 만들 예정", mini:["tbd", "tbd", "tbd", "tbd"], ready:false },
-};
-const fmtOf = s => FORMATS[s && s.format] ? s.format : "magazine";
-function fresh(id = newId(), format = "magazine") { return { id, format, name:"", font:"sans", photos:[], slides:[], post:"", seq:0, undo:null, done:false, created:Date.now(), updated:Date.now() }; }
-function summary(s) {
-  const cover = (s.slides[0] && s.slides[0].photo) || (s.photos[0] && s.photos[0].id) || "";
-  return { id:s.id, name:s.name, format:fmtOf(s), photos:s.photos.length, slides:s.slides.length, done:!!s.done, updated:s.updated, cover };
-}
-let sites = jget(LS.list) || [];
-(function migrate() {  // 예전 버전(현장 1개) 자료가 있으면 첫 현장으로 옮김 — 사진은 그대로
-  const old = jget("pmfeed"); if (!old) return;
-  const id = newId(); Object.assign(old, { id, done:false, created:Date.now(), updated:Date.now() });
-  localStorage.setItem(LS.site(id), JSON.stringify(old)); sites.unshift(summary(old));
-  localStorage.setItem(LS.list, JSON.stringify(sites)); localStorage.setItem(LS.cur, id); localStorage.removeItem("pmfeed");
-})();
-let S = jget(LS.site(localStorage.getItem(LS.cur))) || fresh();
-const hhmm = t => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-let saveT;
-function saveNow() {
-  clearTimeout(saveT); S.updated = Date.now();
-  try {
-    localStorage.setItem(LS.site(S.id), JSON.stringify(S)); localStorage.setItem(LS.cur, S.id);
-    const i = sites.findIndex(x => x.id === S.id), sm = summary(S);
-    if (i < 0) sites.unshift(sm); else sites[i] = sm;
-    localStorage.setItem(LS.list, JSON.stringify(sites));
-    $("#savedAt").textContent = `임시저장됨 ${hhmm(S.updated)}`; $("#siteCount").textContent = `현장 ${sites.length}곳`;
-    return true;
-  } catch (e) { status("저장 공간이 부족합니다. 안 쓰는 현장을 지워 주세요"); return false; }
-}
-function persist() { clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
-
-/* 사진 해독 캐시: 폰 메모리를 아끼려고 최근 몇 장만 들고 있는다 */
-const bmpCache = new Map(); const thumbUrl = new Map();
-async function bmp(id) {
-  if (bmpCache.has(id)) { const b = bmpCache.get(id); bmpCache.delete(id); bmpCache.set(id, b); return b; }
-  const blob = await getBlob(id); if (!blob) return null;
-  const b = await createImageBitmap(blob);
-  bmpCache.set(id, b);
-  while (bmpCache.size > 8) bmpCache.delete(bmpCache.keys().next().value);  // 참조만 놓아 줌 (그리는 중일 수 있어 close 안 함)
-  return b;
-}
-async function url(id) {
-  if (!thumbUrl.has(id)) { const b = await getBlob(id); if (b) thumbUrl.set(id, URL.createObjectURL(b)); }
-  return thumbUrl.get(id) || "";
-}
-const photo = id => S.photos.find(p => p.id === id);
-
-/* ============ 그리기 (feed_engine.py 이식) ============ */
-function F(role, size) {
-  const fam = role.startsWith("en") ? FAM.en : FAM[S.font] || FAM.sans;
-  return `${role === "ko_title" || role === "en_bold" ? 700 : 400} ${size}px ${fam}`;
-}
-function coverDraw(c, b, x, y, w, h, ay = .5, ax = .5) {
-  if (!b) { c.fillStyle = "rgb(200,196,190)"; c.fillRect(x, y, w, h); return false; }
-  const s = Math.max(w / b.width, h / b.height), sw = w / s, sh = h / s;
-  c.drawImage(b, (b.width - sw) * ax, (b.height - sh) * ay, sw, sh, x, y, w, h);
-  return true;
-}
-function spaced(c, x, y, text, role, size, color, track = .12, right = false) {
-  c.font = F(role, size); c.fillStyle = color;
-  const ws = [...text].map(ch => c.measureText(ch).width);
-  const total = ws.reduce((a, b) => a + b, 0) + size * track * Math.max(ws.length - 1, 0);
-  if (right) x -= total;
-  [...text].forEach((ch, i) => { c.fillText(ch, x, y); x += ws[i] + size * track; });
-}
-function autoInk(c, k, x0, y0, x1, y1) {  // 밝은 바탕이면 검정, 어두우면 흰 글자
-  const d = c.getImageData(Math.round(x0 * k), Math.round(y0 * k), Math.max(1, Math.round((x1 - x0) * k)), Math.max(1, Math.round((y1 - y0) * k))).data;
-  let s = 0; for (let i = 0; i < d.length; i += 4) s += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
-  return s / (d.length / 4) < 150 ? "#FFFFFF" : INK;
-}
-function fit(c, text, role, size, maxw, warns) {
-  let s = size; c.font = F(role, s);
-  while (s > 18 && c.measureText(text).width > maxw) { s--; c.font = F(role, s); }
-  if (s < size) warns.push(`한 줄에 다 안 들어가 글자를 ${size}→${s}px로 줄였습니다. 문구를 줄여 주세요.`);
-  return s;
-}
-function shadowed(c, k, on, radius, alpha, fn) {
-  if (on) { c.shadowColor = `rgba(0,0,0,${alpha / 255})`; c.shadowBlur = radius * 2 * k; }
-  fn(); c.shadowColor = "transparent"; c.shadowBlur = 0;
-}
-function header(c, k, idx, total, onPhoto, ink = INK, sub = GREY) {
-  spaced(c, M, 54, "PERFECTMOOD", "en_bold", 19, onPhoto ? autoInk(c, k, M, 50, 400, 80) : ink, .22);
-  spaced(c, W - M, 54, `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")}`, "en_reg", 19,
-         onPhoto ? autoInk(c, k, W - 300, 50, W - M, 80) : sub, .15, true);
-}
-function photoCaption(c, k, cap, warns, y = H - 110) {
-  const s = fit(c, cap, "ko_body", 30, W - 2 * M, warns);
-  const col = autoInk(c, k, M, y - 10, W - M, y + 50);
-  c.font = F("ko_body", s); c.fillStyle = col;
-  shadowed(c, k, col !== INK, 7, 110, () => c.fillText(cap, M, y));
-}
-function pointCaption(c, y, pt, cap, ink, warns) {
-  if (pt) { c.fillStyle = ink; c.beginPath(); c.arc(M + 5, y + 12, 5, 0, 7); c.fill(); spaced(c, M + 24, y, pt.toUpperCase(), "en_bold", 20, ink, .2); y += 52; }
-  if (cap) { const s = fit(c, cap, "ko_body", 30, W - 2 * M, warns); c.font = F("ko_body", s); c.fillStyle = ink; c.fillText(cap, M, y); }
-}
-
-async function drawSlide(cv, i, k) {
-  const s = S.slides[i], warns = [], total = S.slides.length, idx = i + 1;
-  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
-  const c = cv.getContext("2d", { willReadFrequently:true });
-  c.setTransform(k, 0, 0, k, 0, 0); c.textBaseline = "top"; c.imageSmoothingQuality = "high";
-  const need = id => { if (!id) return null; return bmp(id); };
-  const miss = id => warns.push(id ? "사진이 없습니다. 다시 골라 주세요." : "빈 칸이 있습니다. 사진을 골라 주세요.");
-  if (s.type === "cover") {
-    if (!coverDraw(c, await need(s.photo), 0, 0, W, H, s.anchor)) miss(s.photo);
-    header(c, k, idx, total, true);
-    const x = M, y = H - 400, t1 = s.title1 || "", t2 = s.title2 || "";
-    const ts = fit(c, (t1.length >= t2.length ? t1 : t2) || " ", "ko_title", 84, W - 2 * M, warns);
-    const ss = fit(c, s.subtitle || " ", "ko_body", 30, W - 2 * M, warns);
-    shadowed(c, k, true, 9, 130, () => {
-      c.fillStyle = "#FFFFFF";
-      if (s.tag) { c.beginPath(); c.arc(x + 5, y + 13, 5, 0, 7); c.fill(); spaced(c, x + 24, y, s.tag.toUpperCase(), "en_bold", 20, "#FFFFFF", .2); }
-      c.fillStyle = "#FFFFFF"; c.font = F("ko_title", ts); c.fillText(t1, x, y + 50); c.fillText(t2, x, y + 150);
-      c.font = F("ko_body", ss); c.fillText(s.subtitle || "", x, y + 272);
-    });
-  } else if (s.type === "full") {
-    if (!coverDraw(c, await need(s.photo), 0, 0, W, H, s.anchor)) miss(s.photo);
-    header(c, k, idx, total, true);
-    if ((s.caption || "").trim()) photoCaption(c, k, s.caption.trim(), warns);
-  } else if (s.type === "band") {
-    c.fillStyle = CREAM; c.fillRect(0, 0, W, H);
-    if (!coverDraw(c, await need(s.photo), 0, 300, W, 720, .5, s.anchor)) miss(s.photo);
-    header(c, k, idx, total, false);
-    pointCaption(c, 300 + 720 + 70, (s.point || "").trim(), (s.caption || "").trim(), INK, warns);
-  } else if (s.type === "grid") {
-    const bg = BG[s.bg] || CREAM, dark = s.bg === "black";
-    const ink = dark ? "#FFFFFF" : INK, sub = dark ? "rgb(170,166,160)" : GREY;
-    c.fillStyle = bg; c.fillRect(0, 0, W, H);
-    const rects = LAYOUTS[s.layout] || LAYOUTS["2H"], bleed = s.frame === "bleed", gap = s.gap ?? 16;
-    const pt = (s.point || "").trim(), cap = (s.caption || "").trim();
-    let ax0 = 0, ay0 = 0, aw = W, ah = H;
-    if (!bleed) { const top = 140, bottom = (pt || cap) ? H - 260 : H - 140; ax0 = M; ay0 = top; aw = W - 2 * M; ah = bottom - top; }
-    for (let j = 0; j < rects.length; j++) {
-      const [fx, fy, fw, fh] = rects[j];
-      let x0 = ax0 + Math.round(fx * aw), y0 = ay0 + Math.round(fy * ah), x1 = ax0 + Math.round((fx + fw) * aw), y1 = ay0 + Math.round((fy + fh) * ah);
-      if (fx > 0) x0 += gap >> 1; if (fy > 0) y0 += gap >> 1;
-      if (fx + fw < .999) x1 -= gap - (gap >> 1); if (fy + fh < .999) y1 -= gap - (gap >> 1);
-      const cell = (s.cells || [])[j] || {};
-      if (!cell.photo) { c.fillStyle = "rgb(214,209,202)"; c.fillRect(x0, y0, x1 - x0, y1 - y0); warns.push(`${j + 1}번 칸에 사진이 없습니다.`); }
-      else if (!coverDraw(c, await need(cell.photo), x0, y0, x1 - x0, y1 - y0, cell.ay ?? .5, cell.ax ?? .5)) miss(cell.photo);
-    }
-    header(c, k, idx, total, bleed, ink, sub);
-    if (bleed) { if (cap) photoCaption(c, k, cap, warns); }
-    else pointCaption(c, H - 260 + 60, pt, cap, ink, warns);
-  } else if (s.type === "credits") {
-    c.fillStyle = CREAM; c.fillRect(0, 0, W, H);
-    header(c, k, idx, total, false);
-    const y = 210;
-    c.fillStyle = INK; c.beginPath(); c.arc(M + 5, y + 12, 5, 0, 7); c.fill();
-    spaced(c, M + 24, y, "CREDITS", "en_bold", 20, INK, .2);
-    const title = s.title || "";
-    const ts = fit(c, title || " ", "ko_title", 64, W - 2 * M, warns); c.font = F("ko_title", ts); c.fillStyle = INK; c.fillText(title, M, y + 50);
-    const thumbs = (s.thumbs || []).filter(Boolean).slice(0, 3), ty = y + 170, g = 16, tw = Math.floor((W - 2 * M - 2 * g) / 3), th = Math.round(tw * 4 / 3);
-    for (let j = 0; j < thumbs.length; j++) coverDraw(c, await need(thumbs[j]), M + j * (tw + g), ty, tw, th);
-    let ry = ty + (thumbs.length ? th : 0) + 70;
-    c.lineWidth = 1;
-    for (const [kk, vv] of s.rows || []) {
-      const key = (kk || "").trim(), v = (vv || "").trim();
-      if (!key || !v) continue;  // 빈 항목은 이미지에 넣지 않음
-      c.strokeStyle = RULE; c.beginPath(); c.moveTo(M, ry + .5); c.lineTo(W - M, ry + .5); c.stroke();
-      spaced(c, M, ry + 30, key.toUpperCase(), "en_reg", 18, GREY, .2);
-      const ko = [...v].some(ch => ch.charCodeAt(0) > 0x3000), role = ko ? "ko_body" : "en_reg";
-      const vs = fit(c, v, role, 26, W - 2 * M - 260, warns); c.font = F(role, vs); c.fillStyle = INK; c.fillText(v, M + 260, ry + 24);
-      ry += 84;
-    }
-    c.strokeStyle = RULE; c.beginPath(); c.moveTo(M, ry + .5); c.lineTo(W - M, ry + .5); c.stroke();
-  }
-  return warns;
-}
-
-/* ============ 자동 편집 (feed_auto.py 이식) ============ */
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function autoFeed(shuffle) {
-  const r = rng(Date.now() ^ (Math.random() * 1e9)), pick = a => a[Math.floor(r() * a.length)];
-  const ratio = {}; S.photos.forEach(p => ratio[p.id] = p.w / p.h);
-  let pool = S.photos.map(p => p.id);
-  if (shuffle) for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const portraits = pool.filter(id => ratio[id] < 1), coverId = pick(portraits.length ? portraits : pool);
-  const rest = pool.filter(id => id !== coverId).slice(0, 72);
-  const old = S.slides, oc = old.find(s => s.type === "cover") || {}, ocr = old.find(s => s.type === "credits");
-  const name = S.name || "";
-  const nm = name.split(" ");
-  const cover = { type:"cover", photo:coverId, anchor:.5, tag:oc.tag ?? "RESIDENTIAL · APARTMENT",
-    title1:oc.title1 ?? (nm[0] || ""), title2:oc.title2 ?? nm.slice(1).join(" "), subtitle:oc.subtitle ?? "" };
-  const content = [];
-  if (rest.length) {
-    const n = rest.length, lo = Math.max(Math.ceil(n / 4), 1), hi = Math.min(18, n);
-    const want = n > 6 ? Math.round(n * (.5 + r() * .35)) : n - Math.floor(r() * Math.min(3, n));
-    const slots = Math.max(lo, Math.min(hi, want));
-    const sizes = Array(slots).fill(1); let extra = n - slots;
-    while (extra > 0) { const i = Math.floor(r() * slots); if (sizes[i] < 4) { sizes[i]++; extra--; } }
-    for (let i = sizes.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [sizes[i], sizes[j]] = [sizes[j], sizes[i]]; }
-    const frame = pick(["margin", "margin", "margin", "bleed"]), gap = pick([8, 12, 16, 24]), bg = pick(["cream", "cream", "cream", "white", "black"]);
-    const cellR = ([, , w, h]) => (w * W) / (h * H);
-    let p = 0;
-    for (const sz of sizes) {
-      const g = rest.slice(p, p + sz); p += sz;
-      if (sz === 1) { content.push(ratio[g[0]] >= 1 ? { type:"band", photo:g[0], anchor:.5, point:"", caption:"" } : { type:"full", photo:g[0], anchor:.5, caption:"" }); continue; }
-      const pics = [...g].sort((a, b) => ratio[a] - ratio[b]);
-      const score = key => { const cs = LAYOUTS[key].map(cellR).sort((a, b) => a - b); return cs.reduce((s, cr, i) => s + Math.abs(Math.log(cr) - Math.log(ratio[pics[i]])), 0); };
-      const cands = Object.keys(LAYOUTS).filter(k => k[0] === String(sz)).sort((a, b) => score(a) - score(b));
-      const lay = pick(cands.slice(0, Math.max(2, cands.length >> 1)));
-      const order = LAYOUTS[lay].map((rc, i) => [cellR(rc), i]).sort((a, b) => a[0] - b[0]);
-      const cells = Array(sz); order.forEach(([, ci], k2) => cells[ci] = { photo:pics[k2], ax:.5, ay:.5 });
-      content.push({ type:"grid", layout:lay, frame, gap, bg, cells, point:"", caption:"" });
-    }
-  }
-  const sample = [...rest].sort(() => r() - .5).slice(0, 3);
-  const credits = ocr ? { ...ocr, thumbs:sample.length ? sample : [coverId] } : { type:"credits", title:name, thumbs:sample.length ? sample : [coverId], rows:[
-    ["PROJECT", name], ["SPACE", ""], ["DESIGN", "PERFECTMOOD"], ["PHOTO", ""], ["DATE", ""], ["WEB", "perfectmood-kr.github.io"]] };
-  return [cover, ...content, credits];
-}
-
-/* ============ 화면 ============ */
-function el(tag, a = {}, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(a)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else if (k === "style") e.style.cssText = v; else e.setAttribute(k, v); }
-  kids.flat().forEach(k => k != null && e.append(k)); return e;
-}
-const status = t => $("#status").textContent = t;
-function input(val, ph, on) { const i = el("input", { type:"text", placeholder:ph || "" }); i.value = val || ""; i.oninput = () => on(i.value); return i; }
-function fieldOf(label, node) { return el("div", { class:"field" }, el("span", { class:"label" }, label), node); }
-function seg(opts, cur, on) {
-  const w = el("div", { class:"seg" });
-  opts.forEach(([v, t]) => {
-    const b = el("button", { class:"pill" + (v === cur ? " on" : "") }, t);
-    b.onclick = () => { w.querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x === b)); on(v); };
-    w.append(b);
-  });
-  return w;
-}
-function slider(val, label, on) {
-  const r = el("input", { type:"range", min:"0", max:"1", step:"0.01" }); r.value = val ?? .5; r.oninput = () => on(+r.value);
-  return fieldOf(label, r);
-}
-
-const timers = {};
-let drawQ = Promise.resolve();  // 한 번에 한 장씩 그려 폰 메모리 부담을 줄임
-const queued = fn => (drawQ = drawQ.then(fn).catch(e => console.warn(e)));
-function redraw(i, now) {
-  clearTimeout(timers[i]);
-  timers[i] = setTimeout(() => queued(async () => {
-    const card = document.querySelector(`.card[data-i="${i}"]`); if (!card || !S.slides[i]) return;
-    const w = await drawSlide(card.querySelector("canvas"), i, 236 / W);
-    card.querySelector(".warn").textContent = w.join(" ");
-  }), now ? 0 : 250);
-}
-function changed(i) { persist(); if (i === "all") S.slides.forEach((_, j) => redraw(j)); else redraw(i); }
-
-function photoBtn(id, label, onpick) {
-  const b = el("button", { class:"cellbtn", onclick:() => openPick(id, onpick) }, id ? "" : label);
-  if (id) url(id).then(u => b.style.backgroundImage = `url("${u}")`);
-  return b;
-}
-
-function card(s, i) {
-  const n = S.slides.length;
-  const cv = el("canvas", { width:"236", height:"315" });
-  cv.onclick = () => openShow(i);
-  const d = el("div", { class:"detail" });
-  const body = el("div", {},
-    el("div", { class:"top" }, el("span", { class:"num" }, String(i + 1).padStart(2, "0")), el("span", { class:"ty" }, KIND[s.type]),
-      el("button", { class:"more", onclick:e => e.currentTarget.closest(".card").classList.toggle("open") }, "더보기")));
-  const set = (k, v, all) => { s[k] = v; changed(all ? "all" : i); };
-  if (s.type === "cover") {
-    body.append(fieldOf("태그", input(s.tag, "RESIDENTIAL · APARTMENT", v => set("tag", v))),
-      fieldOf("제목 1줄", input(s.title1, "지역", v => set("title1", v))), fieldOf("제목 2줄", input(s.title2, "아파트·현장명", v => set("title2", v))),
-      fieldOf("부제", input(s.subtitle, "한 줄 부제", v => set("subtitle", v))));
-    d.append(fieldOf("커버 사진", photoBtn(s.photo, "사진", id => { set("photo", id); render(); })), slider(s.anchor, "위아래 위치", v => set("anchor", v)));
-  } else if (s.type === "credits") {
-    body.append(fieldOf("제목", input(s.title, "현장명", v => set("title", v))));
-    (s.rows || []).forEach(row => body.append(fieldOf(row[0], input(row[1], "비우면 이미지에서 빠짐", v => { row[1] = v; changed(i); }))));
-    const th = el("div", { class:"cells" });
-    [0, 1, 2].forEach(k => th.append(photoBtn((s.thumbs || [])[k], `썸네일${k + 1}`, id => { s.thumbs = s.thumbs || []; s.thumbs[k] = id; changed(i); render(); })));
-    d.append(fieldOf("썸네일", th));
-  } else {
-    body.append(fieldOf("캡션", input(s.caption, "한 줄 캡션 (비워도 됨)", v => set("caption", v))));
-    if (s.type === "band" || s.type === "grid") d.append(fieldOf("소제목", input(s.point, "예: DESIGN POINT 01", v => set("point", v))));
-    d.append(fieldOf("레이아웃", seg([["full", "꽉 채움"], ["band", "띠"], ["grid", "콜라주"]], s.type, v => convert(i, v))));
-    if (s.type === "grid") {
-      const lays = el("div", { class:"lays" });
-      Object.entries(LAYOUTS).forEach(([key, rects]) => {
-        const box = el("div", { class:"box" }); rects.forEach(([x, y, w, h]) => box.append(el("i", { style:`left:${x * 100 + 4}%;top:${y * 100 + 3}%;width:${w * 100 - 8}%;height:${h * 100 - 6}%` })));
-        lays.append(el("button", { class:"lay" + (key === s.layout ? " on" : ""), "aria-label":key, onclick:() => {
-          const cnt = LAYOUTS[key].length, cells = s.cells || [];
-          s.layout = key; s.cells = Array.from({ length:cnt }, (_, j) => cells[j] || { photo:"", ax:.5, ay:.5 }); changed(i); render(); } }, box));
-      });
-      const cells = el("div", { class:"cells" });
-      (s.cells || []).forEach((c, j) => cells.append(photoBtn(c.photo, `${j + 1}번`, id => { c.photo = id; changed(i); render(); })));
-      d.append(fieldOf("구도", lays), fieldOf("칸별 사진", cells),
-        fieldOf("틀", seg([["margin", "여백"], ["bleed", "꽉"]], s.frame || "margin", v => set("frame", v))),
-        fieldOf("바탕", seg([["cream", "미색"], ["white", "흰색"], ["black", "검정"]], s.bg || "cream", v => set("bg", v))));
-    } else {
-      d.append(fieldOf("사진", photoBtn(s.photo, "사진", id => { set("photo", id); render(); })),
-        slider(s.anchor, s.type === "band" ? "좌우 위치" : "위아래 위치", v => set("anchor", v)));
-    }
-  }
-  d.append(el("div", { class:"acts" },
-    el("button", { class:"pill small", onclick:() => move(i, -1), ...(i === 0 ? { disabled:"" } : {}) }, "위로"),
-    el("button", { class:"pill small", onclick:() => move(i, 1), ...(i === n - 1 ? { disabled:"" } : {}) }, "아래로"),
-    el("button", { class:"pill small", onclick:() => { S.slides.splice(i + 1, 0, { type:"grid", layout:"2H", frame:"margin", gap:16, bg:"cream", cells:[{ photo:"", ax:.5, ay:.5 }, { photo:"", ax:.5, ay:.5 }], point:"", caption:"" }); persist(); render(); } }, "아래에 장 추가"),
-    el("button", { class:"pill small", onclick:() => { if (confirm(`${i + 1}번째 장을 뺄까요?`)) { S.slides.splice(i, 1); persist(); render(); } } }, "빼기")));
-  body.append(el("div", { class:"warn" }));
-  return el("div", { class:"card", "data-i":i }, cv, body, d);
-}
-function convert(i, t) {
-  const s = S.slides[i]; const first = s.photo || (s.cells || []).map(c => c.photo).find(Boolean) || "";
-  if (t === "grid") S.slides[i] = { type:"grid", layout:"2H", frame:"margin", gap:16, bg:"cream", cells:[{ photo:first, ax:.5, ay:.5 }, { photo:"", ax:.5, ay:.5 }], point:s.point || "", caption:s.caption || "" };
-  else S.slides[i] = { type:t, photo:first, anchor:.5, caption:s.caption || "", ...(t === "band" ? { point:s.point || "" } : {}) };
-  persist(); render(); document.querySelector(`.card[data-i="${i}"]`)?.classList.add("open");
-}
-function move(i, dir) { const j = i + dir; [S.slides[i], S.slides[j]] = [S.slides[j], S.slides[i]]; persist(); render(); }
-
-function render() {
-  const open = [...document.querySelectorAll(".card.open")].map(c => +c.dataset.i);
-  const list = $("#list"); list.innerHTML = "";
-  if (!S.slides.length) list.append(el("div", { class:"empty" }, "사진을 넣으면 자동으로 편집됩니다."));
-  S.slides.forEach((s, i) => { const c = card(s, i); if (open.includes(i)) c.classList.add("open"); list.append(c); });
-  $("#scount").textContent = S.slides.length ? `${S.slides.length} / ${MAXS}장` : "";
-  $("#scount").style.color = S.slides.length > MAXS ? "var(--warn)" : "";
-  S.slides.forEach((_, i) => redraw(i, true));
-  drawStrip();
-}
-async function drawStrip() {
-  $("#pcount").textContent = `사진 ${S.photos.length}장`;
-  $("#autoBtn").disabled = !S.photos.length; $("#undoBtn").disabled = !S.undo;  // 버튼 상태는 바로
-  const st = $("#strip"); st.innerHTML = "";
-  for (const p of S.photos) {
-    const im = el("img", { alt:p.name, src:await url(p.id) });
-    st.append(el("div", { class:"ph" }, im, el("button", { class:"x", "aria-label":"사진 빼기", onclick:() => removePhoto(p.id) }, "×")));
-  }
-  st.style.display = S.photos.length ? "flex" : "none";
-  $("#autoBtn").disabled = !S.photos.length; $("#undoBtn").disabled = !S.undo;
-}
-
-/* 사진 넣기: 긴 변 2000px로 크기만 줄여 폰 안에 보관 (색 보정 없음, 회전 정보는 반영) */
-async function addFiles(files) {
-  files = [...files]; let k = 0, fail = 0;
-  for (const f of files) {
-    status(`사진 넣는 중 ${++k} / ${files.length}`);
-    try {
-      // <img>로 해독: 모든 폰 브라우저에서 되고 사진 회전 정보도 자동 반영
-      // decode()는 앱이 뒤로 가 있으면 멈출 수 있어 onload 사용
-      const u = URL.createObjectURL(f), b = new Image();
-      await new Promise((ok, no) => { b.onload = ok; b.onerror = no; b.src = u; }); URL.revokeObjectURL(u);
-      const bw = b.naturalWidth, bh = b.naturalHeight;
-      const s = Math.min(1, MAX_LONG / Math.max(bw, bh)), w = Math.round(bw * s), h = Math.round(bh * s);
-      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-      const c = cv.getContext("2d"); c.imageSmoothingQuality = "high"; c.drawImage(b, 0, 0, w, h);
-      const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .95));
-      const id = S.id + "_p" + (++S.seq);  // 현장마다 다른 이름 → 현장끼리 사진이 섞이지 않음
-      await putBlob(id, blob);
-      S.photos.push({ id, name:f.name, w, h });
-    } catch (e) { fail++; }
-  }
-  persist(); status(fail ? `${files.length - fail}장 넣음, ${fail}장은 열 수 없음` : `${files.length}장 넣음`);
-  if (!S.slides.length) runAuto(); else render();
-}
-async function removePhoto(id) {
-  const used = S.slides.some(s => s.photo === id || (s.cells || []).some(c => c.photo === id) || (s.thumbs || []).includes(id));
-  if (!confirm(used ? "이 사진은 피드에 쓰이고 있습니다. 빼면 그 자리는 빈 칸이 됩니다. 뺄까요?" : "이 사진을 뺄까요?")) return;
-  S.photos = S.photos.filter(p => p.id !== id); await delBlob(id);
-  S.slides.forEach(s => { if (s.photo === id) s.photo = ""; (s.cells || []).forEach(c => { if (c.photo === id) c.photo = ""; }); if (s.thumbs) s.thumbs = s.thumbs.map(t => t === id ? "" : t); });
-  persist(); render();
-}
-// 되돌리기용: 슬라이드와 형태를 함께 기억
-const keepUndo = (format = fmtOf(S)) => { if (S.slides.length) S.undo = JSON.stringify({ slides:S.slides, format }); };
-function runAuto() {
-  if (!S.photos.length) return;
-  const f = FORMATS[fmtOf(S)];
-  if (!f.ready) { status(`${f.name} 형태는 아직 준비 중입니다`); return; }
-  keepUndo();
-  S.slides = f.auto($("#shuffle").checked); persist(); render(); status("자동 편집 완료");
-}
-/* 작업 중 형태 바꾸기: 사진·현장 이름·본문 글은 그대로, 슬라이드 배치만 새 형태로 다시 짠다 */
-function changeFormat(k) {
-  const f = FORMATS[k], old = fmtOf(S);
-  if (!f) return;
-  if (!f.ready) { status(`${f.name} 형태는 아직 준비 중입니다`); return; }
-  closeSheets();
-  if (k === old) { status(`지금 ${f.name} 형태입니다`); return; }
-  keepUndo(old); S.format = k;
-  if (S.photos.length) S.slides = f.auto($("#shuffle").checked);
-  saveNow(); drawFmtSeg(); render(); status(`${f.name} 형태로 바꿨습니다 · 되돌리기로 원래대로`);
-}
-
-/* 사진 고르기 시트 */
-let pickCb;
-async function openPick(cur, cb) {
-  pickCb = cb; const g = $("#pickGrid"); g.innerHTML = "";
-  $("#pickHint").textContent = S.photos.length ? "칸에 넣을 사진을 누르세요." : "먼저 [사진 넣기]로 사진을 넣으세요.";
-  g.append(el("button", { class:"none", onclick:() => { closeSheets(); pickCb(""); } }, "비우기"));
-  for (const p of S.photos) {
-    const b = el("button", { "aria-label":p.name, style:p.id === cur ? "outline:3px solid var(--ink);outline-offset:-3px" : "", onclick:() => { closeSheets(); pickCb(p.id); } });
-    b.style.backgroundImage = `url("${await url(p.id)}")`; g.append(b);
-  }
-  $("#pickSheet").classList.add("open");
-}
-function closeSheets() { document.querySelectorAll(".sheet").forEach(s => s.classList.remove("open")); }
-document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s || e.target.hasAttribute("data-close")) closeSheets(); }));
-
-/* 미리보기: 실제 크기로 한 장씩 */
-let cur = 0;
-async function go(i) {
-  cur = Math.max(0, Math.min(S.slides.length - 1, i));
-  $("#showNum").textContent = `${String(cur + 1).padStart(2, "0")} / ${String(S.slides.length).padStart(2, "0")}`;
-  $("#dots").querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === cur));
-  const i0 = cur;
-  queued(() => i0 === cur && drawSlide($("#showCv"), cur, Math.min(1, (devicePixelRatio || 1) * innerWidth / W)));
-}
-function openShow(i = 0) {
-  if (!S.slides.length) { status("사진을 먼저 넣으세요"); return; }
-  const d = $("#dots"); d.innerHTML = ""; S.slides.forEach(() => d.append(el("i")));
-  $("#show").classList.add("open"); go(i);
-}
-$("#showClose").onclick = () => $("#show").classList.remove("open");
-$("#showEdit").onclick = () => { $("#show").classList.remove("open"); const c = document.querySelector(`.card[data-i="${cur}"]`); if (c) { c.classList.add("open"); c.scrollIntoView({ block:"start", behavior:"smooth" }); } };
-let tx0 = null;
-$("#stage").addEventListener("touchstart", e => tx0 = e.touches[0].clientX, { passive:true });
-$("#stage").addEventListener("touchend", e => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); });
-$("#stage").addEventListener("click", e => { if (e.clientX > innerWidth / 2) go(cur + 1); else go(cur - 1); });
-document.addEventListener("keydown", e => { if (!$("#show").classList.contains("open")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "Escape") $("#show").classList.remove("open"); });
-
-/* 저장: 1080x1440 JPEG로 만든 뒤 폰의 공유(사진 저장 · 인스타그램)로 넘긴다 */
-let files = [];
-async function makeFiles() {
-  if (!S.slides.length) { status("사진을 먼저 넣으세요"); return; }
-  if (S.slides.length > MAXS && !confirm(`${S.slides.length}장입니다. 인스타는 한 게시물에 ${MAXS}장까지입니다. 그래도 만들까요?`)) return;
-  $("#saveHint").textContent = "이미지를 만드는 중입니다."; $("#saveActs").innerHTML = ""; $("#saveSheet").classList.add("open");
-  files = []; const cv = document.createElement("canvas"), warnAll = [];
-  const base = (S.name || "피드").replace(/[\\/:*?"<>|\s]+/g, "_");
-  for (let i = 0; i < S.slides.length; i++) {
-    $("#saveHint").textContent = `이미지를 만드는 중 ${i + 1} / ${S.slides.length}`;
-    const w = await queued(() => drawSlide(cv, i, 1)) || []; if (w.length) warnAll.push(`${i + 1}장: ${w.join(" ")}`);
-    const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .95));
-    files.push(new File([blob], `${base}_${String(i + 1).padStart(2, "0")}.jpg`, { type:"image/jpeg" }));
-  }
-  const canShare = navigator.canShare && navigator.canShare({ files });
-  $("#saveHint").innerHTML = "";
-  $("#saveHint").append(`${files.length}장 준비 완료 (1080 x 1440).`, el("br"),
-    canShare ? "[사진 앱·인스타로 보내기]를 누르고 '이미지 저장' 또는 인스타그램을 고르세요." : "이 브라우저는 한 번에 보내기를 지원하지 않아 한 장씩 내려받습니다.",
-    ...(warnAll.length ? [el("br"), el("span", { class:"warn" }, "확인 필요: " + warnAll.join(" / "))] : []));
-  const acts = $("#saveActs");
-  if (canShare) acts.append(el("button", { class:"pill solid", onclick:async () => {
-    try { await navigator.share({ files, title:S.name || "PERFECTMOOD" }); status("보내기 완료"); } catch (e) { if (e.name !== "AbortError") alert("보내기를 못 했습니다: " + e.message); }
-  } }, "사진 앱·인스타로 보내기"));
-  acts.append(el("button", { class:"pill", onclick:downloadAll }, "한 장씩 내려받기"),
-    el("button", { class:"pill", onclick:copyPost }, "본문 글 복사"));
-}
-async function downloadAll() {
-  for (const f of files) { const a = el("a", { href:URL.createObjectURL(f), download:f.name }); document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 400)); }
-}
-async function copyPost() {
-  try { await navigator.clipboard.writeText(S.post || ""); status("본문 글을 복사했습니다"); }
-  catch (e) { $("#post").select(); document.execCommand("copy"); status("본문 글을 복사했습니다"); }
-}
-
-/* ============ 시작 ============ */
-$("#addBtn").onclick = () => $("#fileIn").click();
-$("#fileIn").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
-$("#autoBtn").onclick = runAuto;
-$("#undoBtn").onclick = () => {
-  if (!S.undo) return;
-  const u = JSON.parse(S.undo);
-  if (Array.isArray(u)) S.slides = u;  // 예전 버전에서 남은 되돌리기 자료
-  else { S.slides = u.slides; if (u.format) S.format = u.format; }
-  S.undo = null; saveNow(); drawFmtSeg(); render(); status(`되돌렸습니다 (${FORMATS[fmtOf(S)].name})`);
-};
-$("#previewBtn").onclick = () => openShow(0);
-$("#saveBtn").onclick = makeFiles;
-$("#copyBtn").onclick = copyPost;
-$("#pname").oninput = e => { S.name = e.target.value; persist(); };
-$("#post").oninput = e => { S.post = e.target.value; $("#postCount").textContent = `${S.post.length} / 2,200자`; persist(); };
-$("#fontSeg").querySelectorAll(".pill").forEach(b => b.onclick = () => { S.font = b.dataset.f; $("#fontSeg").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x === b)); persist(); render(); });
-/* ============ 현장 목록 ============ */
-$("#doneSeg").querySelectorAll(".pill").forEach(b => b.onclick = () => { S.done = b.dataset.d === "1"; markDone(); saveNow(); });
-function markDone() { $("#doneSeg").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", (x.dataset.d === "1") === !!S.done)); }
-$("#draftBtn").onclick = () => { if (saveNow()) status(`임시저장했습니다 (${S.name || "이름 없는 현장"})`); };
-let siteTab = "all";
-$("#siteTabs").querySelectorAll(".pill").forEach(b => b.onclick = () => { siteTab = b.dataset.t; $("#siteTabs").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x === b)); drawSites(); });
-$("#listBtn").onclick = () => { saveNow(); drawSites(); $("#siteSheet").classList.add("open"); };
-async function drawSites() {
-  const box = $("#siteList"); box.innerHTML = "";
-  const list = [...sites].sort((a, b) => b.updated - a.updated).filter(s => siteTab === "all" || (siteTab === "1") === !!s.done);
-  if (!list.length) box.append(el("div", { class:"empty" }, siteTab === "all" ? "저장된 현장이 없습니다." : "이 분류의 현장이 없습니다."));
-  for (const s of list) {
-    const th = el("button", { class:"th", "aria-label":"열기", onclick:() => openSite(s.id) });
-    if (s.cover) url(s.cover).then(u => { if (u) th.style.backgroundImage = `url("${u}")`; });
-    box.append(el("div", { class:"site" + (s.id === S.id ? " cur" : "") }, th,
-      el("button", { class:"tx", onclick:() => openSite(s.id) },
-        el("div", { class:"nm" }, s.name || "이름 없는 현장"),
-        el("div", { class:"meta" }, el("span", { class:"tag" + (s.done ? " done" : "") }, s.done ? "게시 완료" : "작업중"), el("span", { class:"tag" }, FORMATS[fmtOf(s)].name),
-          `사진 ${s.photos} · ${s.slides}장 · ${hhmm(s.updated)}`)),
-      el("button", { class:"del", onclick:() => deleteSite(s.id) }, "지우기")));
-  }
-}
-function resetView() { thumbUrl.forEach(u => URL.revokeObjectURL(u)); thumbUrl.clear(); bmpCache.clear(); }
-function openSite(id) {
-  if (id !== S.id) { saveNow(); const next = jget(LS.site(id)); if (!next) { status("현장을 열 수 없습니다"); return; } resetView(); S = next; localStorage.setItem(LS.cur, id); init(); }
-  closeSheets(); scrollTo({ top:0 }); status(`${S.name || "이름 없는 현장"} 열림`);
-}
-/* 형태 고르기 시트: 새 현장(new) / 작업 중 바꾸기(change) 공용 */
-function openFormats(mode = "new") {
-  const change = mode === "change", cur = fmtOf(S);
-  $("#fmtTitle").textContent = change ? "형태 바꾸기" : "FORMAT";
-  $("#fmtHint").textContent = change
-    ? "사진·현장 이름·본문 글은 그대로 두고, 슬라이드 배치만 새 형태로 다시 짭니다. [되돌리기]로 원래대로 돌아갑니다."
-    : "새 현장의 기본 형태를 고르세요. 고른 형태로 자동 편집한 뒤 문구·사진·레이아웃을 고칩니다.";
-  const box = $("#fmtList"); box.innerHTML = "";
-  for (const [k, f] of Object.entries(FORMATS)) {
-    const here = change && k === cur;
-    const b = el("button", { class:"fmt" + (here ? " here" : ""), onclick:() => change ? changeFormat(k) : createSite(k) },
-      el("span", { class:"mini" }, ...f.mini.map(m => el("i", { class:m }))),
-      el("span", {}, el("div", { class:"nm" }, f.name + (f.ready ? "" : "  ·  준비 중") + (here ? "  ·  지금 형태" : "")), el("div", { class:"ds" }, f.desc)));
-    b.disabled = !f.ready; box.append(b);
-  }
-  closeSheets(); $("#fmtSheet").classList.add("open");
-}
-$("#fmtChange").onclick = () => openFormats("change");
-$("#fmtChange2").onclick = () => openFormats("change");
-function createSite(format) {
-  if (!FORMATS[format] || !FORMATS[format].ready) return;
-  if (sites.some(x => x.id === S.id) || S.photos.length) saveNow();
-  resetView(); S = fresh(undefined, format); saveNow(); init(); closeSheets(); scrollTo({ top:0 });
-  $("#pname").focus(); status(`새 현장 (${FORMATS[format].name}): 이름을 적고 사진을 넣으세요`);
-}
-$("#siteNew").onclick = () => openFormats("new");
-function drawFmtSeg() {
-  const seg = $("#fmtSeg"); seg.innerHTML = ""; const cur = fmtOf(S);
-  for (const [k, f] of Object.entries(FORMATS))
-    seg.append(el("button", { class:"pill" + (k === cur ? " on" : "") + (f.ready ? "" : " tbd"), onclick:() => changeFormat(k) }, f.name));
-  $("#fmtNow").textContent = FORMATS[cur].name;
-}
-async function deleteSite(id) {
-  const s = jget(LS.site(id)); if (!s) return;
-  if (!confirm(`'${s.name || "이름 없는 현장"}' 현장을 지울까요? 이 현장의 사진·편집이 폰에서 지워지고 되돌릴 수 없습니다. (이미 사진 앱에 저장한 피드 이미지는 남습니다)`)) return;
-  for (const p of s.photos) await delBlob(p.id);
-  localStorage.removeItem(LS.site(id)); sites = sites.filter(x => x.id !== id); localStorage.setItem(LS.list, JSON.stringify(sites));
-  if (id === S.id) { resetView(); S = sites.length ? jget(LS.site(sites.sort((a, b) => b.updated - a.updated)[0].id)) || fresh() : fresh(); init(); }
-  if (sites.length || S.photos.length) saveNow(); else { localStorage.removeItem(LS.cur); $("#siteCount").textContent = "현장"; }
-  drawSites(); status("현장을 지웠습니다");
-}
-function init() {
-  $("#pname").value = S.name || ""; $("#post").value = S.post || ""; $("#postCount").textContent = `${(S.post || "").length} / 2,200자`;
-  $("#fontSeg").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x.dataset.f === (S.font || "sans")));
-  markDone(); drawFmtSeg();
-  $("#siteCount").textContent = sites.length ? `현장 ${sites.length}곳` : "현장";
-  $("#savedAt").textContent = sites.some(x => x.id === S.id) ? `임시저장됨 ${hhmm(S.updated)}` : "편집하면 자동으로 임시저장됩니다.";
-  render(); status(S.photos.length ? "" : "사진을 넣어 시작하세요");
-}
-// 폰이 저장 공간이 부족할 때 임의로 지우지 않도록 요청 (지원되는 폰에서만)
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-addEventListener("pagehide", () => { if (saveT) saveNow(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) saveNow(); });
-// 처음 실행(현장이 하나도 없음)이면 형태 고르기부터
-idb().then(() => { init(); if (!sites.length && !S.photos.length) openFormats(); }).catch(e => status("저장소를 열 수 없습니다: " + e.message));
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
-</script>
+<!-- 순서 중요: 도구 → 형태 목록 → 저장소 → 그리기 → 형태별 자동 편집 → 편집 화면 → 시작 -->
+<script src="js/util.js"></script>
+<script src="js/formats.js"></script>
+<script src="js/store.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/format-magazine.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
