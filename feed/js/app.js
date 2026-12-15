@@ -99,6 +99,7 @@ function bind() {
   $("#fileIn").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
   $("#autoBtn").onclick = runAuto;
   $("#undoBtn").onclick = undo;
+  $("#pages").onchange = e => setPages(e.target.value);
   // POST
   $("#post").oninput = e => { S.post = e.target.value; $("#postCount").textContent = `${S.post.length} / 2,200자`; persist(); };
   $("#copyBtn").onclick = copyPost;

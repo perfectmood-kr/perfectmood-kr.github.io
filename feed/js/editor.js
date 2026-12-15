@@ -123,10 +123,33 @@ function render() {
   drawStrip();
 }
 
+/* ---- 총 장수 (커버·크레딧 포함, 현장마다 S.pages에 저장, 0/없음 = 자동) ---- */
+function drawPages() {
+  const sel = $("#pages");
+  if (!sel.options.length) { sel.append(el("option", { value:"0" }, "자동")); for (let n = 3; n <= 20; n++) sel.append(el("option", { value:String(n) }, n + "장")); }
+  sel.value = String(S.pages || 0);
+  const p = S.photos.length, n = Math.max(p - 1, 0), want = S.pages || 0;  // n = 커버 1장 뺀 본문 사진 수
+  let t = "";
+  if (p) {
+    if (!want) t = `자동 · 사진 ${p}장 다 담으려면 ${Math.min(Math.ceil(n / 4) + 2, 20)}~${Math.min(n, 18) + 2}장`;
+    else if (want - 2 > n) t = `사진 ${p}장이라 최대 ${n + 2}장까지`;
+    else if (n > (want - 2) * 4) t = `${want}장엔 사진 ${(want - 2) * 4 + 1}장까지 · ${n - (want - 2) * 4}장 빠짐`;
+    else t = `커버·크레딧 포함 ${want}장`;
+  }
+  $("#pagesHint").textContent = t;
+}
+function setPages(v) {  // 바꾸면 바로 그 장수로 다시 짬 (되돌리기로 장수 설정까지 복귀)
+  const prev = S.pages || 0;
+  S.pages = +v || 0; if (!S.pages) delete S.pages;
+  drawPages(); persist();
+  if (S.photos.length) runAuto(prev);
+}
+
 /* ---- 사진 ---- */
 let stripGen = 0;
 async function drawStrip() {
   $("#pcount").textContent = `사진 ${S.photos.length}장`;
+  drawPages();
   $("#autoBtn").disabled = !S.photos.length; $("#undoBtn").disabled = !S.undo;
   const gen = ++stripGen, photos = [...S.photos], items = [];
   for (const p of photos) {
@@ -174,12 +197,14 @@ async function removePhoto(id) {
 }
 
 /* ---- 자동 편집 · 형태 바꾸기 · 되돌리기 ---- */
-const keepUndo = (format = fmtOf(S)) => { if (S.slides.length) S.undo = JSON.stringify({ slides:S.slides, format }); };
+// 되돌리기 자료: 슬라이드 + 형태 + 총 장수 (총 장수를 바꾼 직후 되돌리면 장수 설정도 원래대로)
+const keepUndo = (format = fmtOf(S), pages = S.pages || 0) => { if (S.slides.length) S.undo = JSON.stringify({ slides:S.slides, format, pages }); };
 const shuffleOn = () => $("#shuffle").checked;
-function runAuto() {
+function runAuto(prevPages) {
   if (!S.photos.length) return;
   const k = fmtOf(S); if (!isReady(k)) return notReady(k);
-  keepUndo(); S.slides = FORMATS[k].auto(shuffleOn()); persist(); render(); status("자동 편집 완료");
+  keepUndo(k, typeof prevPages === "number" ? prevPages : S.pages || 0);  // 버튼에서 부르면 인자는 클릭 이벤트라 무시
+  S.slides = FORMATS[k].auto(shuffleOn()); persist(); render(); status("자동 편집 완료");
 }
 /* 작업 중 형태 바꾸기: 사진·현장 이름·본문 글은 그대로, 슬라이드 배치만 새 형태로 다시 짠다 */
 function changeFormat(k) {
@@ -195,7 +220,10 @@ function undo() {
   if (!S.undo) return;
   const u = JSON.parse(S.undo);
   if (Array.isArray(u)) S.slides = u;  // 예전 버전에서 남은 되돌리기 자료
-  else { S.slides = u.slides; if (u.format) S.format = u.format; }
+  else {
+    S.slides = u.slides; if (u.format) S.format = u.format;
+    if ("pages" in u) { S.pages = u.pages; if (!S.pages) delete S.pages; }  // 예전 되돌리기 자료엔 없음 → 그대로 둠
+  }
   S.undo = null; saveNow(); drawFmtSeg(); render(); status(`되돌렸습니다 (${fmtName(fmtOf(S))})`);
 }
 

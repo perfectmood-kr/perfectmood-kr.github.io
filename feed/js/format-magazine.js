@@ -17,7 +17,9 @@ function autoMagazine(shuffle) {
 
   /* 커버 */
   const portraits = pool.filter(id => ratio[id] < 1), coverId = pick(portraits.length ? portraits : pool);
-  const rest = pool.filter(id => id !== coverId).slice(0, 72);
+  // 총 장수(S.pages, 커버·크레딧 포함 3~20, 없으면 자동): 한 장에 사진 최대 4장이라 넘치는 사진은 뒤에서부터 빠짐
+  const pages = S.pages ? Math.max(3, Math.min(20, S.pages)) : 0, slotsSet = pages ? pages - 2 : MAXS - 2;
+  const rest = pool.filter(id => id !== coverId).slice(0, slotsSet * 4);
   const oc = S.slides.find(s => s.type === "cover") || {}, ocr = S.slides.find(s => s.type === "credits");
   const name = S.name || "", nm = name.split(" ");
   const cover = { type:"cover", photo:coverId, anchor:.5, tag:oc.tag ?? "RESIDENTIAL · APARTMENT",
@@ -28,7 +30,7 @@ function autoMagazine(shuffle) {
   if (rest.length) {
     const n = rest.length, lo = Math.max(Math.ceil(n / 4), 1), hi = Math.min(MAXS - 2, n);
     const want = n > 6 ? Math.round(n * (.5 + r() * .35)) : n - Math.floor(r() * Math.min(3, n));
-    const slots = Math.max(lo, Math.min(hi, want));
+    const slots = pages ? Math.min(slotsSet, n) : Math.max(lo, Math.min(hi, want));
     const sizes = Array(slots).fill(1); let extra = n - slots;
     while (extra > 0) { const i = Math.floor(r() * slots); if (sizes[i] < 4) { sizes[i]++; extra--; } }
     shuffleIn(sizes, r);
