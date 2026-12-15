@@ -100,6 +100,18 @@
   .site .meta { color:var(--grey); font-size:12px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .site .tag { display:inline-block; font-size:10px; letter-spacing:.08em; border:1px solid var(--grey); color:var(--grey); border-radius:999px; padding:1px 7px; margin-right:6px; }
   .site .tag.done { border-color:var(--ink); background:var(--ink); color:#fff; }
+  .fmt { display:flex; gap:14px; align-items:center; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--rule); padding:14px 0; color:var(--ink); }
+  .fmt:disabled { opacity:.45; }
+  .fmt .mini { display:flex; gap:3px; flex:none; }
+  .fmt .mini i { width:24px; height:32px; background:var(--rule); position:relative; }
+  .fmt .mini i.ph { background:#B9B2A8; }
+  .fmt .mini i.band::after { content:""; position:absolute; left:0; right:0; top:8px; height:13px; background:#B9B2A8; }
+  .fmt .mini i.grid { background:linear-gradient(90deg, #B9B2A8 0 47%, transparent 47% 53%, #B9B2A8 53%) 0 0/100% 100% no-repeat, var(--rule); background-clip:content-box; padding:4px 3px; }
+  .fmt .mini i.tbd { background:var(--paper); border:1px dashed var(--grey); }
+  .fmt .nm { font-size:15px; font-weight:700; }
+  .fmt .ds { color:var(--grey); font-size:12px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fmt > span:last-child { min-width:0; }
+  #fmtSeg .pill.tbd { border-style:dashed; color:var(--grey); border-color:var(--grey); }
   .site .del { border:0; background:none; color:var(--grey); font-size:12px; padding:8px 0 8px 8px; }
   .empty { padding:28px 0; text-align:center; color:var(--grey); font-size:13px; }
 </style>
@@ -117,6 +129,7 @@
     <div class="field"><span class="label">현장 이름</span><input type="text" id="pname" placeholder="예: 영양 화인피누스파크"></div>
     <div class="field"><span class="label">분류</span>
       <div class="seg" id="doneSeg"><button class="pill" data-d="0">작업중</button><button class="pill" data-d="1">게시 완료</button></div></div>
+    <div class="field"><span class="label">형태</span><div class="seg" id="fmtSeg"></div></div>
     <div class="hint" id="savedAt">편집하면 자동으로 임시저장됩니다.</div>
     <div class="field"><span class="label">글씨체</span>
       <div class="seg" id="fontSeg"><button class="pill" data-f="sans">고딕</button><button class="pill" data-f="serif">명조</button></div></div>
@@ -164,6 +177,12 @@
   <div class="seg" id="siteTabs" style="margin-top:12px"><button class="pill small on" data-t="all">전체</button><button class="pill small" data-t="0">작업중</button><button class="pill small" data-t="1">게시 완료</button></div>
   <div id="siteList"></div>
   <div class="acts"><button class="pill solid" id="siteNew">새 현장 만들기</button><span style="margin-left:auto"></span><button class="pill small" data-close>닫기</button></div>
+</div></div>
+
+<div class="sheet" id="fmtSheet"><div class="in">
+  <h3>FORMAT</h3><div class="hint">새 현장의 기본 형태를 고르세요. 고른 형태로 자동 편집한 뒤 문구·사진·레이아웃을 고칩니다.</div>
+  <div id="fmtList"></div>
+  <div style="text-align:right; margin-top:14px"><button class="pill small" data-close>닫기</button></div>
 </div></div>
 
 <div class="sheet" id="saveSheet"><div class="in">
@@ -223,10 +242,19 @@ const clearBlobs = () => tx("readwrite", s => s.clear());
 const LS = { list:"pmfeed.sites", cur:"pmfeed.cur", site:id => "pmfeed.site." + id };
 const jget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const newId = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-function fresh(id = newId()) { return { id, name:"", font:"sans", photos:[], slides:[], post:"", seq:0, undo:null, done:false, created:Date.now(), updated:Date.now() }; }
+/* 기본 형태(틀). 새 형태는 여기 한 줄 + auto(자동 편집 함수)를 붙이면 된다.
+   임시1~3은 자리만 잡아 둔 것 — 레퍼런스를 받으면 이름·설명·auto를 채우고 ready:true로 바꾼다. */
+const FORMATS = {
+  magazine: { name:"매거진", desc:"커버 · 공간 흐름 · 콜라주 · 크레딧", mini:["ph", "band", "grid", ""], ready:true, auto:s => autoFeed(s) },
+  t1: { name:"임시1", desc:"레퍼런스를 받아 만들 예정", mini:["tbd", "tbd", "tbd", "tbd"], ready:false },
+  t2: { name:"임시2", desc:"레퍼런스를 받아 만들 예정", mini:["tbd", "tbd", "tbd", "tbd"], ready:false },
+  t3: { name:"임시3", desc:"레퍼런스를 받아 만들 예정", mini:["tbd", "tbd", "tbd", "tbd"], ready:false },
+};
+const fmtOf = s => FORMATS[s && s.format] ? s.format : "magazine";
+function fresh(id = newId(), format = "magazine") { return { id, format, name:"", font:"sans", photos:[], slides:[], post:"", seq:0, undo:null, done:false, created:Date.now(), updated:Date.now() }; }
 function summary(s) {
   const cover = (s.slides[0] && s.slides[0].photo) || (s.photos[0] && s.photos[0].id) || "";
-  return { id:s.id, name:s.name, photos:s.photos.length, slides:s.slides.length, done:!!s.done, updated:s.updated, cover };
+  return { id:s.id, name:s.name, format:fmtOf(s), photos:s.photos.length, slides:s.slides.length, done:!!s.done, updated:s.updated, cover };
 }
 let sites = jget(LS.list) || [];
 (function migrate() {  // 예전 버전(현장 1개) 자료가 있으면 첫 현장으로 옮김 — 사진은 그대로
@@ -588,7 +616,9 @@ async function removePhoto(id) {
 function runAuto() {
   if (!S.photos.length) return;
   if (S.slides.length) S.undo = JSON.stringify(S.slides);
-  S.slides = autoFeed($("#shuffle").checked); persist(); render(); status("자동 편집 완료");
+  const f = FORMATS[fmtOf(S)];
+  if (!f.ready) { status(`${f.name} 형태는 아직 준비 중입니다`); return; }
+  S.slides = f.auto($("#shuffle").checked); persist(); render(); status("자동 편집 완료");
 }
 
 /* 사진 고르기 시트 */
@@ -690,7 +720,7 @@ async function drawSites() {
     box.append(el("div", { class:"site" + (s.id === S.id ? " cur" : "") }, th,
       el("button", { class:"tx", onclick:() => openSite(s.id) },
         el("div", { class:"nm" }, s.name || "이름 없는 현장"),
-        el("div", { class:"meta" }, el("span", { class:"tag" + (s.done ? " done" : "") }, s.done ? "게시 완료" : "작업중"),
+        el("div", { class:"meta" }, el("span", { class:"tag" + (s.done ? " done" : "") }, s.done ? "게시 완료" : "작업중"), el("span", { class:"tag" }, FORMATS[fmtOf(s)].name),
           `사진 ${s.photos} · ${s.slides}장 · ${hhmm(s.updated)}`)),
       el("button", { class:"del", onclick:() => deleteSite(s.id) }, "지우기")));
   }
@@ -700,10 +730,35 @@ function openSite(id) {
   if (id !== S.id) { saveNow(); const next = jget(LS.site(id)); if (!next) { status("현장을 열 수 없습니다"); return; } resetView(); S = next; localStorage.setItem(LS.cur, id); init(); }
   closeSheets(); scrollTo({ top:0 }); status(`${S.name || "이름 없는 현장"} 열림`);
 }
-$("#siteNew").onclick = () => {
-  saveNow(); resetView(); S = fresh(); saveNow(); init(); closeSheets(); scrollTo({ top:0 });
-  $("#pname").focus(); status("새 현장: 이름을 적고 사진을 넣으세요");
-};
+/* 새 현장: 먼저 기본 형태를 고른다 */
+function openFormats() {
+  const box = $("#fmtList"); box.innerHTML = "";
+  for (const [k, f] of Object.entries(FORMATS)) {
+    const b = el("button", { class:"fmt", onclick:() => createSite(k) },
+      el("span", { class:"mini" }, ...f.mini.map(m => el("i", { class:m }))),
+      el("span", {}, el("div", { class:"nm" }, f.name + (f.ready ? "" : "  ·  준비 중")), el("div", { class:"ds" }, f.desc)));
+    b.disabled = !f.ready; box.append(b);
+  }
+  closeSheets(); $("#fmtSheet").classList.add("open");
+}
+function createSite(format) {
+  if (!FORMATS[format] || !FORMATS[format].ready) return;
+  if (sites.some(x => x.id === S.id) || S.photos.length) saveNow();
+  resetView(); S = fresh(undefined, format); saveNow(); init(); closeSheets(); scrollTo({ top:0 });
+  $("#pname").focus(); status(`새 현장 (${FORMATS[format].name}): 이름을 적고 사진을 넣으세요`);
+}
+$("#siteNew").onclick = openFormats;
+function drawFmtSeg() {
+  const seg = $("#fmtSeg"); seg.innerHTML = ""; const cur = fmtOf(S);
+  for (const [k, f] of Object.entries(FORMATS)) {
+    seg.append(el("button", { class:"pill" + (k === cur ? " on" : "") + (f.ready ? "" : " tbd"), onclick:() => {
+      if (!f.ready) { status(`${f.name} 형태는 아직 준비 중입니다`); return; }
+      if (k === cur) return;
+      S.format = k; drawFmtSeg(); saveNow();
+      if (S.photos.length && confirm(`${f.name} 형태로 다시 자동 편집할까요? (되돌리기 가능)`)) runAuto();
+    } }, f.name));
+  }
+}
 async function deleteSite(id) {
   const s = jget(LS.site(id)); if (!s) return;
   if (!confirm(`'${s.name || "이름 없는 현장"}' 현장을 지울까요? 이 현장의 사진·편집이 폰에서 지워지고 되돌릴 수 없습니다. (이미 사진 앱에 저장한 피드 이미지는 남습니다)`)) return;
@@ -716,7 +771,7 @@ async function deleteSite(id) {
 function init() {
   $("#pname").value = S.name || ""; $("#post").value = S.post || ""; $("#postCount").textContent = `${(S.post || "").length} / 2,200자`;
   $("#fontSeg").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x.dataset.f === (S.font || "sans")));
-  markDone();
+  markDone(); drawFmtSeg();
   $("#siteCount").textContent = sites.length ? `현장 ${sites.length}곳` : "현장";
   $("#savedAt").textContent = sites.some(x => x.id === S.id) ? `임시저장됨 ${hhmm(S.updated)}` : "편집하면 자동으로 임시저장됩니다.";
   render(); status(S.photos.length ? "" : "사진을 넣어 시작하세요");
@@ -725,7 +780,8 @@ function init() {
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 addEventListener("pagehide", () => { if (saveT) saveNow(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) saveNow(); });
-idb().then(init).catch(e => status("저장소를 열 수 없습니다: " + e.message));
+// 처음 실행(현장이 하나도 없음)이면 형태 고르기부터
+idb().then(() => { init(); if (!sites.length && !S.photos.length) openFormats(); }).catch(e => status("저장소를 열 수 없습니다: " + e.message));
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
